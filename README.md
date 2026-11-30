@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="App_Icon.jpg" alt="Fint" width="180">
+  <img src="docs/assets/app-icon.jpg" alt="Fint" width="180">
 </p>
 
 # Fint Launcher
