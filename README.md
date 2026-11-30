@@ -146,13 +146,14 @@ build tools (linker + Windows 11 SDK).
 cargo build --release
 ```
 
-The binary is `target\release\fint-launcher.exe`. It is self-contained apart
-from the Windows system DLLs. `App_Icon.ico`, generated from the supplied
-`App_Icon.jpg`, is embedded into the executable as icon resource 1 by
-`build.rs` (via the Windows SDK `rc.exe`). It is used for the window / Alt+Tab
-icon and, through the shortcut's existing `exe,0` icon location, for the Startup
-shortcut. The original JPG is left unchanged; if you replace it, regenerate
-`App_Icon.ico` before building. Run it directly:
+The build writes `target\release\fint-launcher.exe` on your machine; `target/`
+is generated output and is not in this repository. The binary is self-contained
+apart from the Windows system DLLs. The committed `App_Icon.ico` is embedded
+into the executable as icon resource 1 by `build.rs` (via the Windows SDK
+`rc.exe`). It is used for the window / Alt+Tab icon and, through the shortcut's
+existing `exe,0` icon location, for the Startup shortcut. To change the icon,
+replace `App_Icon.ico` before building; `App_Icon.jpg` is not tracked here (the
+site keeps a copy at `docs/assets/app-icon.jpg`). Run the built binary directly:
 
 ```powershell
 .\target\release\fint-launcher.exe
@@ -171,6 +172,18 @@ python docs/check.py
 node --check docs/app.js
 python installer/check.py
 ```
+
+## Install from the repository
+
+`installer/Fint-Launcher-Portable-v0.1.0.zip` is committed here. On a Windows 11
+machine, extract it and double-click `fint-launcher.exe`; no admin rights or
+account are needed. To copy the files into `%LOCALAPPDATA%\Fint Launcher` and
+optionally add a Start Menu entry, run `Install.cmd` from inside the extracted
+folder (not from the outer `installer/` folder), adding
+`-CreateStartMenuShortcut` if you want that entry. The packaged
+`SHA256SUMS.txt` is checked before any file is copied. The ZIP is unsigned, so
+Windows may show SmartScreen; a checksum proves integrity, not who built it.
+Press Ctrl+S in the launcher and confirm to start it at sign-in.
 
 ## Dependencies
 
