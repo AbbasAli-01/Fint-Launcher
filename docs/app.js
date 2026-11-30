@@ -138,8 +138,8 @@ function fitWindows() {
     const shell = wrap.querySelector(".window-shell");
     if (!shell) return;
     const available = wrap.parentElement.clientWidth;
-    const minimum = shell.dataset.launcher === "playground" ? 0.3 : 0.5;
-    const scale = Math.max(minimum, Math.min(1, available / 700));
+    // Fit the container exactly; never overflow it and never upscale beyond 1.
+    const scale = Math.min(1, available / 700);
     shell.style.transform = `scale(${scale})`;
     wrap.style.width = `${700 * scale}px`;
     wrap.style.height = `${486 * scale}px`;

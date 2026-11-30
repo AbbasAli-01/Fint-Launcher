@@ -52,6 +52,7 @@ html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
+  overflow-x: hidden;
   background:
     radial-gradient(1100px 620px at 12% -8%, rgba(203, 166, 247, 0.14), transparent 62%),
     radial-gradient(900px 540px at 92% 4%, rgba(137, 180, 250, 0.11), transparent 60%),
