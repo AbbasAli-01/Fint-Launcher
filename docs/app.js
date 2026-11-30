@@ -134,26 +134,15 @@ function buildLaunchers() {
 }
 
 function fitWindows() {
-  const vw = window.innerWidth;
   document.querySelectorAll(".window-wrap").forEach((wrap) => {
     const shell = wrap.querySelector(".window-shell");
     if (!shell) return;
-    const isPlayground = shell.dataset.launcher === "playground";
-    const minimum = isPlayground ? 0.3 : 0.5;
-    const scale = Math.max(minimum, Math.min(1, vw / 700));
-
-    // On narrow screens, let CSS handle the width
-    const isMobile = vw <= 640;
-    if (isMobile && wrap.closest(".launcher-stage")) {
-      // .launcher-stage has overflow hidden; let the CSS width:100% take effect
-      wrap.style.width = "100%";
-      wrap.style.height = "auto";
-      shell.style.transform = "scale(" + scale + ")";
-    } else {
-      shell.style.transform = "scale(" + scale + ")";
-      wrap.style.width = (700 * scale) + "px";
-      wrap.style.height = (486 * scale) + "px";
-    }
+    const available = wrap.parentElement.clientWidth;
+    const minimum = shell.dataset.launcher === "playground" ? 0.3 : 0.5;
+    const scale = Math.max(minimum, Math.min(1, available / 700));
+    shell.style.transform = `scale(${scale})`;
+    wrap.style.width = `${700 * scale}px`;
+    wrap.style.height = `${486 * scale}px`;
   });
 }
 
