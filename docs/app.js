@@ -55,6 +55,61 @@ if (!reduceMotion && "IntersectionObserver" in window) document.body.classList.a
 const byId = (id) => document.getElementById(id);
 const shellOf = (name) => document.querySelector(`[data-launcher="${name}"]`);
 
+/* One tiny reused buffer: a soft mechanical key tick, no audio file or worker. */
+let keyAudio = null;
+let keyBuffer = null;
+let lastKeySound = 0;
+
+function makeKeySoundBuffer(context) {
+  const rate = context.sampleRate;
+  const length = Math.floor(rate * 0.045);
+  const buffer = context.createBuffer(1, length, rate);
+  const data = buffer.getChannelData(0);
+  let phase = 0;
+  let noiseSeed = 1;
+  for (let i = 0; i < length; i += 1) {
+    const p = i / length;
+    const freq = 720 - 260 * p;
+    phase += (2 * Math.PI * freq) / rate;
+    noiseSeed = (noiseSeed * 1664525 + 1013904223) >>> 0;
+    const noise = (noiseSeed / 2147483648) - 1;
+    const attack = Math.min(1, i / (rate * 0.0015));
+    const body = Math.sin(phase) * 0.7 + Math.sin(phase * 2) * 0.12 + noise * 0.18 * (1 - p);
+    data[i] = body * attack * Math.exp(-p * 8) * 0.32;
+  }
+  return buffer;
+}
+
+function playKeySound(inputType, data) {
+  if (inputType === "insertFromPaste" || inputType === "insertFromDrop" || inputType === "insertCompositionText") return;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  const now = performance.now();
+  if (now - lastKeySound < 22) return;
+  lastKeySound = now;
+  try {
+    if (!keyAudio) keyAudio = new AudioContextClass();
+    if (keyAudio.state === "suspended") void keyAudio.resume();
+    if (!keyBuffer) keyBuffer = makeKeySoundBuffer(keyAudio);
+    const source = keyAudio.createBufferSource();
+    source.buffer = keyBuffer;
+    const seed = data && data.charCodeAt(0) ? data.charCodeAt(0) : 0;
+    source.playbackRate.value = inputType && inputType.startsWith("delete")
+      ? 0.86
+      : 0.97 + (seed % 4) * 0.02;
+    const gain = keyAudio.createGain();
+    gain.gain.value = 0.85;
+    source.connect(gain).connect(keyAudio.destination);
+    source.onended = () => {
+      source.disconnect();
+      gain.disconnect();
+    };
+    source.start();
+  } catch {
+    /* Audio is decoration: the demo keeps working if playback is unavailable. */
+  }
+}
+
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (ch) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -261,7 +316,8 @@ function setupPlayground() {
   const input = byId("launcher-input");
   const list = byId("playground-list");
 
-  input.addEventListener("input", () => {
+  input.addEventListener("input", (event) => {
+    playKeySound(event.inputType, event.data);
     playground.query = input.value;
     playground.selected = 0;
     updatePlayground();
